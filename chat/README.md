@@ -1,170 +1,159 @@
-# The chat: `agentic-chat.js`
+# AI chat
 
-An AI chat for any website, in **one file** with no dependencies. Copy the file, add two lines of HTML, and a chat button appears in the bottom-right corner of the page.
+A chat button for the corner of any website. Click it, and a chat opens where you can talk to an AI.
 
 <img src="screenshots/open.png" alt="The chat, open" width="400">
 
-## Try it now
+The whole chat is **one file**, [`agentic-chat.js`](agentic-chat.js). Nothing else to install. New here? Start with the [step-by-step guide](../README.md).
 
-Double-click [`index.html`](index.html) to open it in your browser. With no server behind it, the chat runs in **demo mode** and answers from the page itself, so you can try it straight away. To talk to a real AI model, start one of the [servers](../servers/) and open the page through it.
+## Add it to a page
 
-## Use it in your own page
-
-1. Copy `agentic-chat.js` into your project.
-2. Add these two lines to your HTML, anywhere in the `<body>`:
+Put `agentic-chat.js` next to your page, and add these two lines anywhere inside the `<body>`:
 
 ```html
 <script src="agentic-chat.js" defer></script>
-<agentic-chat endpoint="/api/chat"></agentic-chat>
+<agentic-chat></agentic-chat>
 ```
 
-That's it. The `endpoint` is the address of a server that answers the messages; the [servers](../servers/) folder has ready-made ones in Python and Node.
+The first line loads the chat. The second line puts it on the page.
 
-## The chat button in the corner
+## Where it appears
 
-By default the chat appears as a round button, **fixed to the bottom-right corner of the screen**:
+The chat starts as a **round button in the bottom-right corner** of the screen:
 
 ![The chat button in the corner of a page](screenshots/closed.png)
 
-- It stays in place while the page scrolls, and sits **on top of everything else** on the page, so it is always reachable.
-- **Clicking it opens the chat** in a panel just above it. Clicking it again, pressing <kbd>Esc</kbd> or using the × closes it.
-- **The conversation is kept while the panel is closed**, so people can close it, read the page, and carry on.
-- **On a phone**, the open chat fills the screen.
+- It stays in the corner when you scroll, and floats **on top of everything else** on the page.
+- **Click it** to open the chat. Click it again, press <kbd>Esc</kbd>, or click the **×** to close it.
+- Closing it doesn't lose the conversation. Open it again and everything is still there.
+- On a phone, the open chat fills the whole screen.
 
-Use `position="bottom-left"` to put it in the other corner.
-
-### Inside the page instead
-
-To show the chat as part of the page (on a "Contact" or "Help" page, say), add `inline`. There is then no button: the chat fills the box it is given.
+**Want it inside the page instead?** Add the word `inline`. Then there's no button; the chat sits in the page like a picture would:
 
 ```html
-<agentic-chat endpoint="/api/chat" inline style="height: 600px"></agentic-chat>
+<agentic-chat inline style="height: 500px"></agentic-chat>
 ```
 
-## Options
+## Settings
 
-Every option is an attribute, and every one is optional.
+Add settings to the `<agentic-chat>` line to change how the chat looks and what it says. All of them are optional.
 
-| Attribute | What it does | Example |
+| Setting | What it changes | Example |
 |---|---|---|
-| `endpoint` | The server that answers. Default: `/api/chat` | `endpoint="https://example.com/api/chat"` |
-| `name` | The name at the top of the chat. Default: `Assistant` | `name="Ava"` |
-| `subtitle` | A short line under the name | `subtitle="Usually answers in seconds"` |
-| `greeting` | The heading shown before the first message | `greeting="Hi! How can I help?"` |
-| `intro` | A sentence under the greeting | `intro="Ask me about our products."` |
-| `suggestions` | Questions to click, separated by `\|` | `suggestions="Opening hours?\|Where are you?"` |
-| `placeholder` | The text in the empty message box | `placeholder="Type your question…"` |
-| `footer` | Small print under the message box | `footer="AI can make mistakes."` |
-| `accent` | The colour of the button and the send arrow. Any CSS colour. Default: black | `accent="#2563eb"` |
-| `theme` | `light`, `dark`, or `auto` (follows the visitor's device). Default: `light` | `theme="auto"` |
-| `avatar` | An image for the assistant, instead of the sparkle | `avatar="/logo.png"` |
-| `position` | `bottom-right` or `bottom-left`. Default: `bottom-right` | `position="bottom-left"` |
-| `inline` | Show the chat in the page instead of behind a button | `inline` |
+| `name` | The name at the top of the chat | `name="Robo"` |
+| `subtitle` | A small line under the name | `subtitle="Here to help"` |
+| `greeting` | The big message before you start chatting | `greeting="Hi! Ask me anything."` |
+| `intro` | A smaller line under the greeting | `intro="I know a lot about space."` |
+| `suggestions` | Question buttons you can click. Separate them with `\|` | `suggestions="What's a black hole?\|How big is the Sun?"` |
+| `placeholder` | The grey text in the empty message box | `placeholder="Type here..."` |
+| `footer` | Small text at the very bottom | `footer="AI can make mistakes."` |
+| `accent` | The colour of the button. Any colour name or code | `accent="purple"` or `accent="#2563eb"` |
+| `theme` | `light`, `dark`, or `auto` (matches your device) | `theme="dark"` |
+| `avatar` | A picture for the AI, instead of the sparkle | `avatar="robot.png"` |
+| `position` | Which corner: `bottom-right` or `bottom-left` | `position="bottom-left"` |
+| `inline` | Show the chat inside the page, without the corner button | `inline` |
 | `open` | Start with the chat already open | `open` |
-| `demo` | Answer from the page itself, without a server, for trying the chat out | `demo` |
+| `demo` | Pretend mode: no AI, it just repeats what you type | `demo` |
+| `endpoint` | Where the AI server is. Usually you don't need this | `endpoint="/api/chat"` |
 
-A full example:
+Lots of settings at once:
 
 ```html
 <agentic-chat
-    endpoint="/api/chat"
-    name="Ava"
-    subtitle="Our assistant"
-    greeting="Hi! How can I help?"
-    suggestions="What do you offer?|How do I get started?"
-    accent="#2563eb"
-    theme="auto"
+    name="Space Bot"
+    subtitle="Ask me about the universe"
+    greeting="Hi, explorer! What do you want to know?"
+    suggestions="What's a black hole?|How far away is the Moon?|Is there life on Mars?"
+    accent="#7c3aed"
+    theme="dark"
 ></agentic-chat>
 ```
 
-With `theme="dark"` (or `theme="auto"` on a device set to dark):
+With `theme="dark"`:
 
 <img src="screenshots/dark.png" alt="The chat in dark mode" width="400">
 
-To change the font, set `--agentic-font` in your CSS: `agentic-chat { --agentic-font: "Inter", sans-serif; }`.
+## Control it with JavaScript
 
-## Control it from JavaScript
+If you know some JavaScript, you can control the chat from your page:
 
 ```js
 const chat = document.querySelector("agentic-chat")
 
-chat.open()            // open the panel
-chat.close()           // close it
-chat.toggle()          // open if closed, close if open
-chat.send("Hello!")    // send a message as if it had been typed
-chat.reset()           // start a new conversation
-chat.messages          // the conversation so far: [{ role, content }, ...]
+chat.open()           // open the chat
+chat.close()          // close it
+chat.send("Hello!")   // send a message, as if you typed it
+chat.reset()          // start a new conversation
 ```
 
-For example, a "Chat with us" link anywhere on the page:
+For example, a link that opens the chat:
 
 ```html
-<a href="#" onclick="document.querySelector('agentic-chat').open(); return false">Chat with us</a>
+<a href="#" onclick="document.querySelector('agentic-chat').open(); return false">Talk to our AI</a>
 ```
 
-## Use it with React, Vue or any framework
+## On a website somewhere else
 
-The chat is a normal HTML element, so frameworks use it like any other tag. Load the script once (in `index.html`, or by importing the file), then:
+The chat talks to the server at `/api/chat` on the same website it is on. If your page is somewhere else (on your school's website, say, while the server runs on another computer), you need two changes:
+
+1. Tell the chat where the server is: `<agentic-chat endpoint="https://your-server-address/api/chat">`.
+2. Tell the server that your page may use it. Browsers ask for this permission to keep websites safe from each other; it's called **CORS**. Start the server with your page's address in `ALLOWED_ORIGINS`, for example `ALLOWED_ORIGINS=https://my-site.com python server.py`.
+
+## In React or Vue
+
+The chat works like any HTML tag, so you can use it straight away. Load `agentic-chat.js` once in your `index.html`, then:
 
 ```jsx
 // React
-export function App() {
-    return <agentic-chat endpoint="/api/chat" name="Ava" />
-}
+<agentic-chat name="Robo" accent="blue" />
 ```
 
 ```vue
-<!-- Vue -->
-<template>
-    <agentic-chat endpoint="/api/chat" name="Ava" />
-</template>
+<!-- Vue: also tell Vue it's a custom tag, with compilerOptions.isCustomElement -->
+<agentic-chat name="Robo" accent="blue" />
 ```
 
-(In Vue, tell the compiler the tag is a custom element: `compilerOptions.isCustomElement = (tag) => tag === "agentic-chat"`.)
+## How it works
 
-## What the server must do
+Open [`agentic-chat.js`](agentic-chat.js) and read along. It has five parts, each with comments:
 
-If you write your own server, or connect the chat to an existing one, this is all it needs to do.
+1. **Styles**: how the chat looks. They're kept in the chat's own private space (a *shadow root*), so your website's styles can't mess up the chat, and the chat's styles can't mess up your website.
+2. **Icons**: the little pictures, drawn with code, so there are no image files to copy.
+3. **Markdown**: AIs write **bold**, lists and `code` using Markdown. The chat turns that into nicely formatted text. It is careful never to run anything the AI writes as code, so a sneaky answer can't break your page.
+4. **The server**: how the chat sends your conversation and receives the answer a few words at a time.
+5. **The element**: the part that makes `<agentic-chat>` a real HTML tag and draws everything you see.
 
-**The chat sends** a `POST` request to `endpoint`, with the whole conversation as JSON. The last message is the one just typed:
+### What the chat sends and receives
+
+If you want to build your own server, in any language, this is all it needs to do.
+
+The chat sends the whole conversation every time, with the newest message last:
 
 ```json
 {
     "messages": [
-        { "role": "user", "content": "What is the capital of France?" },
-        { "role": "assistant", "content": "Paris." },
-        { "role": "user", "content": "And of Spain?" }
+        { "role": "user", "content": "What's the biggest planet?" },
+        { "role": "assistant", "content": "Jupiter!" },
+        { "role": "user", "content": "How big is it?" }
     ]
 }
 ```
 
-**The server answers** with `Content-Type: text/event-stream`, sending the answer in pieces as the model writes it. Each piece is a `data:` line followed by an empty line, and the answer ends with `[DONE]`:
+The server answers a few words at a time, then says `[DONE]`:
 
 ```
-data: {"text": "The capital"}
+data: {"text": "Jupiter is about"}
 
-data: {"text": " of Spain is Madrid."}
+data: {"text": " 11 times wider than Earth."}
 
 data: [DONE]
 
 ```
 
-To report a problem, send `data: {"error": "What went wrong"}` before `[DONE]`. The chat shows it with a "Try again" button.
-
-Why the whole conversation every time? Then the server needs to remember nothing between messages: no database, no sessions. AI model APIs work the same way.
-
-## How it works
-
-The file is organised in five parts, each explained by comments inside it:
-
-1. **Styles.** The chat draws inside a *shadow root*, a private part of the page. Your website's CSS can't change the chat, and the chat's CSS can't change your website.
-2. **Icons.** Small SVG drawings, so no image files are needed.
-3. **Markdown.** AI models format their answers in Markdown (`**bold**`, lists, code). The chat turns that into page elements one by one and **never** inserts the answer as HTML, so an answer containing `<script>` just shows those characters. Links open in a new tab, and only for `http`, `https` and `mailto` addresses.
-4. **The server.** It sends the conversation with `fetch`, then reads the answer as it streams in. Network chunks can split a line in two, so text is kept until its line is complete.
-5. **The element.** `customElements.define("agentic-chat", ...)` teaches the browser the new tag. When the browser meets `<agentic-chat>`, it builds the chat and keeps it up to date as the conversation changes.
+If something goes wrong, the server sends `data: {"error": "what went wrong"}` and the chat shows a **Try again** button.
 
 ## Good to know
 
-- **Never put an API key in the page.** Anyone can read a web page's code. The chat talks only to *your* server, and your server holds the key.
-- **Nothing is stored.** The conversation lives in the page's memory. Reloading the page or pressing "New chat" (the ↻ button) clears it.
-- **Browser support:** every current version of Chrome, Edge, Firefox and Safari.
+- **Never put a secret key in a web page.** Anyone can see a page's code. Keys belong on the server.
+- **Nothing is saved.** Reloading the page, or clicking ↻ (new chat), clears the conversation.
+- It works in Chrome, Edge, Firefox and Safari.

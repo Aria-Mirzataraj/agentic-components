@@ -505,13 +505,13 @@
         throw new Error("The answer was cut off.")
     }
 
-    /** Demo mode: a pretend answer, typed out like a real one, so the chat can be tried without a server. */
+    /** Demo ("pretend") mode: an answer typed out like a real one, so the chat can be tried without a server. */
     async function askDemo(messages, onText, signal) {
         const question = messages.at(-1).content
         const answer =
-            `This is **demo mode**, so this reply comes from the page itself, not from an AI.\n\n` +
-            `You wrote: *${question.replace(/[*_`[\]]/g, "")}*\n\n` +
-            "To connect a real model, remove the `demo` attribute and point `endpoint` at a server, such as the ones in `servers/`."
+            `I'm in **pretend mode** right now, so I can't really think yet. I can only repeat what you said:\n\n` +
+            `*${question.replace(/[*_`[\]]/g, "")}*\n\n` +
+            "To give me a real AI brain, follow **step 3** in the guide (README.md)."
         for (const word of answer.split(/(?<= )/)) {
             if (signal.aborted) return
             await new Promise((resolve) => setTimeout(resolve, 25))

@@ -34,8 +34,8 @@
     </head>
     <body>
         <main>
-            <h1>A web page with a chat</h1>
-            <p>The chat button is in the bottom-right corner. It stays there, above the page, wherever you scroll.</p>
+            <h1>Your AI chat</h1>
+            <p>Click the round button in the bottom-right corner to open the chat.</p>
             <p id="mode"></p>
         </main>
 
@@ -46,20 +46,19 @@
         <agentic-chat
             endpoint="/api/chat"
             name="Assistant"
-            subtitle="Usually answers in seconds"
-            greeting="Hi! How can I help?"
-            intro="Ask me anything. I can explain, summarise and draft."
-            suggestions="What can you help me with?|Explain how this chat works|Write a short poem about the sea"
+            subtitle="Ask me anything"
+            greeting="Hi! What would you like to know?"
+            suggestions="Tell me a fun fact about space|Help me with my homework|Write a short poem about cats"
             footer="AI can make mistakes. Check important information."
         ></agentic-chat>
 
-        <!-- Opened as a file (double-clicked), there is no server to talk to, so the chat uses demo mode. -->
+        <!-- When this page is opened by double-clicking it, there is no server to talk to, so the chat pretends (demo mode). -->
         <script>
             const demo = location.protocol === "file:"
             if (demo) document.querySelector("agentic-chat").setAttribute("demo", "")
             document.getElementById("mode").innerHTML = demo
-                ? "This page was opened as a file, so the chat is in <strong>demo mode</strong>: it answers from the page itself. Start a server from <code>servers/</code> and open this page through it to talk to a real model."
-                : "Answers come from the server at <code>/api/chat</code>."
+                ? "Right now the chat is in <strong>pretend mode</strong>: it only repeats what you type. Step 3 of the guide gives it a real AI brain."
+                : "The chat is connected to a real AI. Try asking it something!"
         </script>
     </body>
 </html>

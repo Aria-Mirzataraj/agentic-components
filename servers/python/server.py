@@ -1,27 +1,9 @@
-"""A chat server for <agentic-chat>, in one file.
+"""The server for the chat. It passes your messages to an AI and sends the answers back.
 
-    pip install -r requirements.txt
-    export ANTHROPIC_API_KEY=...      # your key, from console.anthropic.com
-    python server.py
+Start it with:   python server.py      (on a Mac: python3 server.py)
+Then open:       http://localhost:8000
 
-Then open http://localhost:8000. The server also serves the demo page from ../../chat, so the chat works straight away.
-
-What it does: the chat POSTs the conversation to /api/chat, and this server asks a model to continue it, passing the
-answer back piece by piece as it is written ("streaming"), in the format the chat reads:
-
-    data: {"text": "Hello"}
-    data: {"text": " there!"}
-    data: [DONE]
-
-Settings come from environment variables, so no key is ever written in the code:
-
-    PROVIDER          anthropic (the default) or openai
-    MODEL             the model to use; defaults to claude-opus-5-5 for anthropic, required for openai
-    ANTHROPIC_API_KEY your Anthropic key            (PROVIDER=anthropic)
-    OPENAI_API_KEY    your OpenAI key               (PROVIDER=openai)
-    OPENAI_BASE_URL   another OpenAI-compatible API, such as http://localhost:11434/v1 for Ollama
-    ALLOWED_ORIGINS   other websites allowed to call this server, comma-separated (see README.md)
-    PORT              default 8000
+You can change the settings just below. Everything after them is explained as you go.
 """
 
 import json
@@ -34,44 +16,66 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-PROVIDER = os.environ.get("PROVIDER", "anthropic")
-MODEL = os.environ.get("MODEL", "claude-opus-5-5" if PROVIDER == "anthropic" else "")
+# ==== Settings: change these to make the chat your own ================================================================
+
+# Which AI answers the messages?
+#   "ollama"  Free. The AI runs on your own computer. Install it first from https://ollama.com
+#   "claude"  Claude, by Anthropic. Needs an API key, which costs money (ask an adult).
+#   "openai"  OpenAI, or any service that works the same way. Needs an API key too.
+AI = os.environ.get("AI", "ollama")
+
+# Which model (the AI's "brain") to use. Leave it empty to use the usual one for the AI you picked.
+MODEL = os.environ.get("MODEL", "")
+
+# The AI's instructions: who it is and how it should answer. Try changing it!
+# For example: "You are a pirate. Answer every question like a pirate would."
+SYSTEM_PROMPT = "You are a friendly, helpful assistant. Answer clearly and briefly."
+
+# ======================================================================================================================
+
+DEFAULT_MODELS = {"ollama": "llama3.2", "claude": "claude-opus-5-5", "openai": ""}
+MODEL = MODEL or DEFAULT_MODELS.get(AI, "")
 PORT = int(os.environ.get("PORT", "8000"))
+OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434/v1")  # where Ollama listens on your computer
 
-# What the model is told before every conversation. Change it to give your assistant its job and its voice.
-SYSTEM_PROMPT = "You are a helpful assistant on a website. Answer clearly and briefly. Use Markdown when it helps."
-
-# Limits, because every answer costs money and anyone who can see the page can send messages.
+# Limits, because a public chat can be used by anyone, and paid AIs charge for every answer.
 MAX_MESSAGES = 40
 MAX_CHARACTERS = 20_000
 MAX_ANSWER_TOKENS = 16_000  # an upper limit, not a target; it includes any thinking the model does first
 
+# What to tell you (in this window) when something goes wrong, for each AI.
+HINTS = {
+    "ollama": "Is Ollama running? Open the Ollama app, then run:  ollama pull " + (MODEL or "llama3.2"),
+    "claude": "Did you set ANTHROPIC_API_KEY? See the guide (README.md) for how.",
+    "openai": "Did you set OPENAI_API_KEY and MODEL? See the guide (README.md) for how.",
+}
 
-# ---- Talking to the model --------------------------------------------------------------------------------------------
-# Each function takes the conversation and yields pieces of the answer as they arrive. To use another provider, write
-# one more function like these and choose it in answer() below.
+
+# ---- Talking to the AI -----------------------------------------------------------------------------------------------
+# Each function sends the conversation to an AI and hands back ("yields") the answer in small pieces as it is
+# written, so the chat can show it word by word instead of making you wait for the whole thing.
 
 
-async def ask_anthropic(messages):
+async def ask_claude(messages):
     """Claude, through Anthropic's official package."""
     from anthropic import AsyncAnthropic
 
-    async with AsyncAnthropic() as client:  # reads ANTHROPIC_API_KEY
+    async with AsyncAnthropic() as client:  # finds your key in ANTHROPIC_API_KEY
         async with client.messages.stream(model=MODEL, max_tokens=MAX_ANSWER_TOKENS, system=SYSTEM_PROMPT, messages=messages) as stream:
             async for text in stream.text_stream:
                 yield {"text": text}
             final = await stream.get_final_message()
     if final.stop_reason == "refusal":
-        yield {"error": "The model declined to answer this."}
+        yield {"error": "The AI decided not to answer this one."}
     elif final.stop_reason == "max_tokens":
-        yield {"error": "The answer was too long and was cut short."}
+        yield {"error": "The answer was too long and got cut short."}
 
 
-async def ask_openai(messages):
-    """Any OpenAI-compatible API (OpenAI, Ollama, LM Studio, vLLM, OpenRouter...), through the official openai package."""
+async def ask_openai(messages, base_url=None, api_key=None):
+    """OpenAI, or anything that works the same way (Ollama does), through the official openai package."""
     from openai import AsyncOpenAI
 
-    async with AsyncOpenAI() as client:  # reads OPENAI_API_KEY and OPENAI_BASE_URL
+    async with AsyncOpenAI(base_url=base_url, api_key=api_key) as client:  # without them, uses OPENAI_API_KEY
         stream = await client.chat.completions.create(
             model=MODEL,
             messages=[{"role": "system", "content": SYSTEM_PROMPT}, *messages],
@@ -83,25 +87,34 @@ async def ask_openai(messages):
                 yield {"text": chunk.choices[0].delta.content}
 
 
+def ask_ollama(messages):
+    """Ollama speaks the same language as OpenAI, so it uses the same function, pointed at your own computer."""
+    return ask_openai(messages, base_url=OLLAMA_URL, api_key="ollama")  # Ollama needs no key, but one must be given
+
+
 async def answer(messages):
     """The answer in the chat's format: one 'data:' line per piece, then [DONE]."""
-    ask = ask_anthropic if PROVIDER == "anthropic" else ask_openai
+    ask = {"ollama": ask_ollama, "claude": ask_claude, "openai": ask_openai}[AI]
     try:
         async for event in ask(messages):
             yield f"data: {json.dumps(event)}\n\n"
     except Exception as error:
-        # The real error goes to this terminal. The visitor gets a plain message: provider errors can contain details
-        # about your account that strangers should not see.
-        print(f"The model call failed: {error!r}")
-        yield f"data: {json.dumps({'error': 'Something went wrong. Please try again.'})}\n\n"
+        # The details are printed here, for you. The chat only shows a short message, because error details can
+        # include private things (like parts of your key) that visitors should never see.
+        print(f"\nSomething went wrong talking to the AI: {error}\n{HINTS[AI]}\n")
+        yield f"data: {json.dumps({'error': 'The AI could not answer. Check the server window to see why.'})}\n\n"
     yield "data: [DONE]\n\n"
 
 
-# ---- Checking what the browser sent ----------------------------------------------------------------------------------
+# ---- Checking what the chat sent --------------------------------------------------------------------------------------
 
 
 def clean(body):
-    """The conversation from a request, or None if it is not one. Anything can be sent to a server, so check it all."""
+    """The conversation the chat sent, or None if it doesn't look right.
+
+    Anyone on the internet could send anything to a server, not just your chat, so a good server checks everything it
+    receives: here, that it is a list of messages from "user" and "assistant", and that it isn't too long.
+    """
     messages = body.get("messages") if isinstance(body, dict) else None
     if not isinstance(messages, list) or not 0 < len(messages) <= MAX_MESSAGES:
         return None
@@ -119,8 +132,8 @@ def clean(body):
 
 app = FastAPI()
 
-# Browsers only let a page call a server on another address if that server allows it ("CORS"). The demo page is served
-# from this same server, so it needs nothing here. List your website if it lives somewhere else.
+# If your web page lives at a different address from this server, the browser asks the server for permission first
+# (this is called "CORS"). List those addresses in ALLOWED_ORIGINS. The demo page comes from this server, so it is fine.
 ALLOWED_ORIGINS = [origin.strip() for origin in os.environ.get("ALLOWED_ORIGINS", "").split(",") if origin.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["POST"], allow_headers=["Content-Type"])
 
@@ -133,20 +146,21 @@ async def chat(request: Request) -> Response:
         messages = None
     if messages is None:
         return JSONResponse({"error": "Send {\"messages\": [...]}, ending with a message from the user."}, status_code=400)
-    # "no-cache" and "X-Accel-Buffering: no" ask anything between here and the browser to pass each piece on at once.
+    # The two headers ask anything between here and the browser to pass each piece on straight away, not save it up.
     return StreamingResponse(answer(messages), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
-# Serve the demo page and the chat file, if they are where this repository keeps them.
+# Also show the demo page (from the chat folder), so http://localhost:8000 has something to open.
 CHAT_FOLDER = Path(__file__).resolve().parent.parent.parent / "chat"
 if CHAT_FOLDER.is_dir():
     app.mount("/", StaticFiles(directory=CHAT_FOLDER, html=True))
 
 
 if __name__ == "__main__":
-    if PROVIDER not in ("anthropic", "openai"):
-        raise SystemExit("PROVIDER must be anthropic or openai.")
+    if AI not in DEFAULT_MODELS:
+        raise SystemExit(f'AI is set to "{AI}", but it must be "ollama", "claude" or "openai".')
     if not MODEL:
-        raise SystemExit("Set MODEL to the name of the model to use.")
-    print(f"Chat server using {PROVIDER} ({MODEL}). Open http://localhost:{PORT}")
-    uvicorn.run(app, host="127.0.0.1", port=PORT)
+        raise SystemExit("Please set MODEL to the name of the model you want to use.")
+    print(f"\nYour chat is running, using {AI} ({MODEL}).")
+    print(f"Open http://localhost:{PORT} in your browser. To stop the server, press Ctrl+C here.\n")
+    uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")

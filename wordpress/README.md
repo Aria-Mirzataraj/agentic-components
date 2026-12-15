@@ -1,44 +1,43 @@
 # WordPress plugin
 
-Adds the chat to a WordPress site, with nothing else to host: the site itself talks to the AI model.
+Puts the AI chat on a WordPress website. The website talks to the AI itself, so there's no separate server to run.
 
-## Install
+You'll need an **API key** from Claude (Anthropic) or OpenAI. Those cost money, and you need to be an adult to get one, so you may need a parent or teacher to help. (Ollama, the free AI from the main guide, runs on your own computer, so a website on the internet can't reach it.)
 
-1. Copy the [`agentic-chat`](agentic-chat/) folder into your site's `wp-content/plugins/` folder (or zip the folder and upload it under **Plugins → Add New → Upload Plugin**).
-2. Activate **Agentic Chat** under **Plugins**.
-3. Go to **Settings → Agentic Chat**, paste your API key, and save.
+## Install it
 
-A chat button now appears in the bottom-right corner of every page. Untick **Chat button on every page** to turn that off.
+1. Make a ZIP of the [`agentic-chat`](agentic-chat/) folder (Mac: right-click → **Compress**; Windows: right-click → **Send to** → **Compressed (zipped) folder**).
+2. In your WordPress dashboard, go to **Plugins → Add New Plugin → Upload Plugin**, choose the ZIP, then click **Install Now** and **Activate**.
+3. Go to **Settings → Agentic Chat**, paste your API key, and click **Save Changes**.
 
-To put a chat inside a particular page instead, add this shortcode to the page:
+That's it: the chat button is now in the bottom-right corner of every page on your site.
+
+To put a chat **inside** a page instead, type this into the page where you want it:
 
 ```
 [agentic_chat]
 ```
 
-or with a height: `[agentic_chat height="500px"]`.
-
-Needs WordPress 6.3 or later and PHP 8.1 or later.
+Needs WordPress 6.3 or newer and PHP 8.1 or newer. Most hosting companies have both.
 
 ## Settings
 
-| Setting | Meaning |
+| Setting | What it does |
 |---|---|
-| Provider | `anthropic` for Claude, or `openai` for OpenAI and any OpenAI-compatible API |
-| API key | Your provider's key. Stored on the server; visitors never see it |
-| Model | Such as `claude-opus-5-5` |
-| Instructions | What the model is told before every conversation: its job and tone |
-| Name, subtitle, greeting, suggested questions, accent colour, small print | How the chat looks (see the [chat's options](../chat/README.md#options)) |
-| Messages per visitor per hour | A limit, because every answer costs money and anyone can use a public chat |
+| Provider | `anthropic` (Claude) or `openai` |
+| API key | Your secret key. Visitors can never see it |
+| Model | Which AI brain to use, such as `claude-opus-5-5` |
+| Instructions | The AI's personality: what it should do and how it should talk |
+| Chat button on every page | Turn the corner button on or off |
+| Name, Subtitle, Greeting, Suggested questions, Accent colour, Small print | How the chat looks |
+| Messages per visitor per hour | A limit, so nobody can run up a big bill |
 
 ## How it works
 
-Everything is in [`agentic-chat.php`](agentic-chat/agentic-chat.php), in this order:
+Everything is in one file, [`agentic-chat.php`](agentic-chat/agentic-chat.php), with comments:
 
-1. **The settings page**, built with WordPress's Settings API. Everything typed in is cleaned before it is saved.
-2. **Putting the chat on pages**: the corner button (added to every page's footer) and the `[agentic_chat]` shortcode. Both print the same `<agentic-chat>` element as any other website would, and load [`agentic-chat.js`](agentic-chat/agentic-chat.js), the same file as [`chat/agentic-chat.js`](../chat/agentic-chat.js).
-3. **Answering messages** at `/wp-json/agentic-chat/v1/chat`. It checks the request, asks the model provider with the saved key, and passes the answer on piece by piece.
+1. **The settings page**: the form under **Settings → Agentic Chat**.
+2. **Putting the chat on pages**: the corner button and the `[agentic_chat]` shortcode. They use [`agentic-chat.js`](agentic-chat/agentic-chat.js), the same chat as in the [`chat`](../chat/) folder.
+3. **Answering messages**: when someone sends a message, the website passes it to the AI with your key, and sends the answer back a few words at a time.
 
-## If answers appear all at once
-
-The chat shows answers as they are written. Some hosting companies collect a page's output and send it only when it is complete, which makes the answer appear all at once at the end. The plugin asks them not to, but if it still happens, ask your host about "output buffering" for streamed responses.
+**Answers appear all at once instead of word by word?** Some hosting companies save up a page's output before sending it. Ask your host about "output buffering".

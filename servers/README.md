@@ -1,14 +1,22 @@
-# Servers
+# Chat servers
 
-The chat needs a server to answer its messages: the server receives the conversation, asks an AI model, and streams the answer back. Here are two ready-made servers that do exactly the same thing. Pick the language you know:
+The server connects the chat to an AI. It's what makes the chat smart.
 
-| | Run it with | Read |
+**To set one up, follow step 3 of the [step-by-step guide](../README.md#step-3-give-it-a-real-ai-brain-free-about-15-minutes).**
+
+There are two servers here. They do exactly the same thing, so you only need one:
+
+| | Folder | Start it with |
 |---|---|---|
-| **Python** | `python server.py` | [python/README.md](python/README.md) |
-| **Node.js** | `npm start` | [node/README.md](node/README.md) |
+| **Python** (used in the guide) | [`python/`](python/) | `python server.py` |
+| **Node.js** (if you prefer JavaScript) | [`node/`](node/) | `npm install`, then `npm start` |
 
-Each is a single file you can read top to bottom in a few minutes. Both work with **Claude** (Anthropic) and with **any OpenAI-compatible API**: OpenAI, or a model running on your own computer with Ollama or LM Studio.
+Each server is a single file ([`server.py`](python/server.py) or [`server.js`](node/server.js)) with comments explaining every part. The settings are at the top:
 
-Both also serve the demo page from [`../chat`](../chat/), so after starting one you can open <http://localhost:8000> and chat with a real model straight away.
+- **`AI`**: which AI answers: `ollama` (free, on your computer; the default), `claude` or `openai` (paid, need an API key).
+- **`MODEL`**: which AI brain to use. Leave it empty for the usual one.
+- **`SYSTEM_PROMPT`**: the AI's personality and instructions.
 
-Why do you need a server at all? Calling an AI model needs a secret API key. Anything in a web page can be read by anyone who opens it, so the key must stay on a server, and the page talks to the server instead.
+You can also set them without editing the file, by typing them in the terminal before you start the server (see [more options](../README.md#more-options) in the guide).
+
+**Why do you need a server at all?** Paid AIs need a secret key, and anything in a web page can be seen by anyone. So the key stays on the server, and the web page talks to the server. With Ollama, the server talks to the AI running on your own computer.
