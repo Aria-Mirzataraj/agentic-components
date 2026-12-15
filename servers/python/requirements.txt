@@ -1,0 +1,5 @@
+# The Python packages the server needs. Install them with:  python -m pip install -r requirements.txt
+fastapi
+uvicorn
+openai
+anthropic

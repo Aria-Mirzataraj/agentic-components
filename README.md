@@ -1,125 +1,163 @@
-# Care Chat
+# Agentic Components
 
-A reusable chat interface for out-of-hours care guidance: post-operative questions, wound care, aftercare instructions. It is a frontend only. It knows nothing about any AI vendor, keeps no data and makes no network request of its own; whatever answers the questions plugs in behind one small interface.
+**Free AI stuff you can add to your own website.** Download it, follow the steps, and make it yours. Everything here is free to use, change and share ([MIT license](LICENSE)).
 
-| Welcome | Urgent signpost | Dark, second provider |
-|---|---|---|
-| ![The welcome screen](docs/welcome.png) | ![The urgent-care signpost](docs/urgent.png) | ![Dark scheme with another provider's brand](docs/dark.png) |
+![A website with the AI chat open in the corner](chat/screenshots/page.png)
 
-## Run it
+## What's inside
+
+| | What it is |
+|---|---|
+| **AI chat** ([`chat/`](chat/)) | A chat button for the corner of any website. Click it, and you can talk to an AI. |
+| **Chat server** ([`servers/`](servers/)) | The part that connects the chat to an AI "brain". It can use a free AI that runs on your own computer. |
+| **WordPress plugin** ([`wordpress/`](wordpress/)) | The same chat for websites made with WordPress. |
+
+---
+
+## Make your own AI chat in 4 steps
+
+### Step 1: Download
+
+On this page, click the green **Code** button, then **Download ZIP**. Unzip the file you downloaded:
+
+- **Mac:** double-click it.
+- **Windows:** right-click it, then **Extract All**.
+
+You now have a folder with everything inside.
+
+### Step 2: See the chat (1 minute)
+
+Open the `chat` folder and **double-click `index.html`**. It opens in your web browser.
+
+Click the **round button in the bottom-right corner**. That's your chat! 🎉
+
+Right now it's in **pretend mode**: it only repeats what you type, because it doesn't have an AI brain yet. Step 3 fixes that.
+
+### Step 3: Give it a real AI brain (free, about 15 minutes)
+
+You'll install two free programs, then type a few commands. The AI will run **on your own computer**, so it's free and nothing you type is sent anywhere.
+
+**3a. Install Ollama** (the free AI). Download it from [ollama.com/download](https://ollama.com/download), install it, and open it. It runs quietly in the background.
+
+**3b. Install Python** (the language the server is written in). Download it from [python.org/downloads](https://www.python.org/downloads/) and install it.
+On Windows, tick the box **"Add python.exe to PATH"** at the start of the installer. It's important!
+
+**3c. Open a terminal.** A terminal is a window where you type commands to your computer.
+
+- **Mac:** press <kbd>Cmd</kbd> + <kbd>Space</kbd>, type `Terminal`, press <kbd>Enter</kbd>.
+- **Windows:** click the Start menu, type `PowerShell`, press <kbd>Enter</kbd>.
+
+**3d. Download the AI brain.** Type this into the terminal and press <kbd>Enter</kbd>:
 
 ```bash
-pnpm install
+ollama pull llama3.2
 ```
+
+It's a big download (about 2 GB), so it can take a few minutes. Wait until it says `success`.
+
+**3e. Go to the server folder.** Type `cd` and a space. Then **drag the `servers/python` folder** from the downloaded files into the terminal window. Its location appears after `cd`. Press <kbd>Enter</kbd>.
+
+**3f. Install what the server needs.** Type this and press <kbd>Enter</kbd>:
 
 ```bash
-pnpm dev
+python -m pip install -r requirements.txt
 ```
 
-The demo opens with two made-up providers and a scripted backend, so everything works with no server. `pnpm check` runs the typecheck, the tests and a production build into `dist/`, which is a static site that can be hosted anywhere.
+On a Mac, type `python3` instead of `python` (here and in the next step).
 
-Try asking the demo about showering or dressings (answers with sources), "my wound is swelling" (the backend signals urgency), "I have chest pain" (a red-flag phrase, caught before the backend answers), "what is the weather" (out of scope) and "test error" (the failure state).
+**3g. Start the server:**
 
-## Use it
-
-```tsx
-import { CareChat, Launcher } from "./src/index.ts"
-import "./src/styles.css"
-
-// A full page or a card: it fills the box it is given.
-<CareChat config={config} transport={transport} />
-
-// Or a floating button in the corner of an existing page.
-<Launcher config={config} transport={transport} />
+```bash
+python server.py
 ```
 
-### One config per provider
+When it says **"Your chat is running"**, open **<http://localhost:8000>** in your browser and click the chat button. Now it really thinks! Ask it anything.
 
-Everything a provider sees as theirs is in one object (`ChatConfig` in `src/chat/types.ts`), so one build serves every provider:
+To stop the server, click the terminal window and press <kbd>Ctrl</kbd> + <kbd>C</kbd>. To start it again later, repeat steps **3c**, **3e** and **3g**. The others only need doing once.
 
-```ts
-const config: ChatConfig = {
-    provider: { name: "Harbour Surgical Clinic", tagline: "Out-of-hours aftercare guidance", logoUrl: "/logo.png" },
-    theme: { accent: "oklch(0.58 0.1 195)", scheme: "auto" },
-    welcome: { title: "How can we help with your recovery?", body: "…", suggestions: ["When can I shower after surgery?"] },
-    emergency: { text: "This chat is not for emergencies. If it is life-threatening, call 999." },
-    urgent: {
-        title: "This may need urgent attention",
-        body: "We can't assess symptoms in this chat. Please speak to someone now.",
-        contacts: [{ label: "Out-of-hours nurse", detail: "0000 000 0000", href: "tel:00000000000" }]
-    },
-    redFlags: ["chest pain", "can't breathe", "bleeding heavily"],
-    disclaimer: "General guidance from our published leaflets. It is not a diagnosis."
-}
+### Step 4: Put it on your own web page
+
+Make a web page, or use one you already have, and save it **inside the `chat` folder**, for example as `my-page.html`. Then add these two lines anywhere inside its `<body>`:
+
+```html
+<script src="agentic-chat.js" defer></script>
+<agentic-chat></agentic-chat>
 ```
 
-`accent` takes any CSS colour. The whole palette, light and dark, is derived from it, and it is darkened where needed so text on it stays readable.
+With the server from step 3 running, open **<http://localhost:8000/my-page.html>**. Your page has its own AI chat!
 
-### One interface for the backend
+(Why the `chat` folder? The server shows the pages in that folder, and the chat can only talk to the server that showed its page. If your page lives somewhere else, see [using the chat on other websites](chat/README.md#on-a-website-somewhere-else).)
 
-A backend is anything that turns a message into a stream of events (`ChatTransport` in `src/chat/types.ts`):
+---
 
-```ts
-type ChatTransport = {
-    send: (request: { message: string; history: readonly ChatMessage[]; signal: AbortSignal }) => AsyncIterable<ChatEvent>
-}
+## Make it yours
 
-type ChatEvent =
-    | { type: "text"; delta: string } // the next piece of the answer (Markdown)
-    | { type: "sources"; sources: { title: string; detail?: string }[] } // the provider documents it draws on
-    | { type: "urgent" } // show the urgent-care signpost
-    | { type: "suggestions"; items: string[] } // follow-up questions
+**Change how it looks.** Add settings to the `<agentic-chat>` line. For example, a blue chat called Robo, in dark mode:
+
+```html
+<agentic-chat name="Robo" accent="blue" theme="dark"></agentic-chat>
 ```
 
-For example, against an endpoint that streams one JSON event per line:
+There are more settings, like a welcome message and question buttons: see [all the chat's settings](chat/README.md#settings).
 
-```ts
-const transport: ChatTransport = {
-    async *send({ message, history, signal }) {
-        const response = await fetch("/api/chat", {
-            method: "POST",
-            credentials: "same-origin",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ message, history: history.map(({ role, text }) => ({ role, text })) }),
-            signal
-        })
-        if (!response.ok || !response.body) throw new Error("the chat service did not answer")
-        let buffered = ""
-        for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
-            const lines = (buffered + chunk).split("\n")
-            buffered = lines.pop() ?? ""
-            for (const line of lines) if (line.trim() !== "") yield JSON.parse(line)
-        }
-    }
-}
+**Change its personality.** Open `servers/python/server.py` in any text editor and find the line that starts with `SYSTEM_PROMPT`. Those are the AI's instructions. Change them, save the file, and restart the server (<kbd>Ctrl</kbd> + <kbd>C</kbd>, then `python server.py`):
+
+```python
+SYSTEM_PROMPT = "You are a pirate. Answer every question like a pirate would."
 ```
 
-Throwing shows the error state with a retry. Aborting `signal` is how the stop button and "New chat" cancel an answer. `scriptedTransport` (`src/transports/scripted.ts`) is the demo's implementation and is handy in tests.
+**Computer too slow?** Use a smaller brain: run `ollama pull llama3.2:1b`, then in `server.py` change `MODEL = os.environ.get("MODEL", "")` to `MODEL = os.environ.get("MODEL", "llama3.2:1b")`.
 
-## Built for care settings
+---
 
-- **Emergencies come first.** A strip that this is not an emergency service is always on screen.
-- **Urgent questions get a signpost, not an answer.** The urgent card has its own colour and shape, one-tap contacts, and is announced to screen readers. It appears when the backend sends `urgent`, and also at once when a message contains one of the provider's `redFlags`, as a net under the backend's own judgement. Red flags are plain phrase matching, not triage.
-- **Answers show where they came from.** Each answer lists the provider documents it draws on.
-- **Nothing is stored.** The conversation lives in memory: no cookies, no local storage. "New chat" or leaving the page clears it.
-- **No personal details asked for.** A reminder sits under the input, and the kit collects nothing but the question.
-- **Answers are treated as untrusted text.** The Markdown renderer shows raw HTML as text, loads no images and opens no links, except `https` links to hosts listed in `linkHosts`.
-- **Accessible.** Keyboard throughout, labelled controls, a live conversation log, reduced-motion support, light and dark schemes.
+## Something not working?
 
-## What a frontend cannot do
+| What you see | What to do |
+|---|---|
+| `python: command not found`, or `'python' is not recognized` | On a Mac, type `python3`. On Windows, run the Python installer again and tick **"Add python.exe to PATH"**. |
+| `No module named pip` | Run `python -m ensurepip`, then try again. |
+| The chat says **"The AI could not answer"** | Look at the terminal window: it says what went wrong. Usually Ollama isn't open (open it), or step 3d wasn't done. |
+| `address already in use` | The server is already running in another terminal window. Use that one, or close it. |
+| The page at localhost:8000 doesn't open | Check the server is still running in the terminal, with no errors. |
+| Answers are very slow | Use the smaller brain (see "Computer too slow?" above). |
 
-These belong to the page and the service around the kit:
+---
 
-- **Who may use it.** "Customers only" is enforced by signing people in and by the backend refusing anyone else. Hiding the chat is not access control.
-- **What the assistant knows and says.** Keeping answers to the provider's material, refusing to diagnose and deciding what is urgent are the backend's job. The kit shows what it is sent.
-- **Secrets.** Never put a key in the page. The browser should call the provider's own authenticated endpoint, which holds any credentials.
-- **Isolation.** The theme is scoped to the kit's own element, but Tailwind's reset is global. To put the chat on a page you do not control, host the built site and embed it in an `<iframe>`; pair that with a content security policy that allows only your chat endpoint.
+## More options
 
-## Layout
+**Use Claude or OpenAI instead of Ollama.** These are more powerful, but they cost money and need an **API key** (a secret password for the service). You need to be an adult to sign up, so ask a parent or teacher. Then, before step 3g, type:
 
-- `src/chat/`: the kit. `types.ts` is the contract, `state.ts` the conversation as a pure state machine, `useChat.ts` drives it from a transport, and the rest is the interface.
-- `src/components/ui/`, `src/markdown/`: shadcn components on Base UI and a safe Markdown renderer.
-- `src/transports/scripted.ts`: the demo backend.
-- `src/demo/`: the demo page and its two sample providers.
+- **Mac:** `export AI=claude` and `export ANTHROPIC_API_KEY=your-key-here`
+- **Windows:** `$env:AI="claude"` and `$env:ANTHROPIC_API_KEY="your-key-here"`
 
-All provider names, phone numbers and guidance in the demo are invented sample content, not medical advice.
+For OpenAI, use `openai` and `OPENAI_API_KEY` instead, plus `MODEL` set to the model's name. **Never put an API key in a web page or share it with anyone.** It's like a password, and someone else could spend your money with it.
+
+**Know JavaScript better than Python?** There's the same server for Node.js in [`servers/node`](servers/node/). Install Node.js from [nodejs.org](https://nodejs.org), go to that folder in the terminal (like step 3e), then type `npm install` and `npm start`.
+
+**Have a WordPress website?** See the [WordPress plugin](wordpress/README.md).
+
+---
+
+## Words you might not know
+
+| Word | What it means |
+|---|---|
+| **AI model** | The AI's "brain": the program that reads your message and writes an answer. `llama3.2` and Claude are AI models. |
+| **Ollama** | A free app that runs AI models on your own computer. |
+| **Server** | A program that waits for messages and answers them. Here, it passes your chat messages to the AI. |
+| **Terminal** | A window where you control your computer by typing commands. |
+| **localhost** | A web address that means "this computer". `localhost:8000` is the server running on your own machine. |
+| **API key** | A secret password that lets a program use a paid AI service. Keep it secret! |
+
+## How it works
+
+```
+ your web page                  the server                    the AI
+┌───────────────┐  messages   ┌─────────────┐  messages   ┌──────────┐
+│ chat button   │ ──────────► │ server.py   │ ──────────► │ Ollama   │
+│ (chat/)       │ ◄────────── │ (servers/)  │ ◄────────── │ or Claude│
+└───────────────┘   answer,   └─────────────┘   answer    └──────────┘
+                    word by word
+```
+
+The chat sends your conversation to the server, the server asks the AI, and the answer comes back a few words at a time, so you see it being written. Curious about the details? Every file is full of comments explaining what each part does. Start with [`chat/agentic-chat.js`](chat/agentic-chat.js) or [`servers/python/server.py`](servers/python/server.py), and see [how the chat works](chat/README.md#how-it-works).

@@ -1,0 +1,15 @@
+{
+    "name": "agentic-chat-server",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "start": "node server.js"
+    },
+    "engines": {
+        "node": ">=20"
+    },
+    "dependencies": {
+        "@anthropic-ai/sdk": "^1.21.0",
+        "openai": "^7.74.0"
+    }
+}

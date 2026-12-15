@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>agentic-chat demo</title>
+        <style>
+            body {
+                margin: 0;
+                font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+                color: #18181b;
+                background: #fafafa;
+            }
+            main {
+                max-width: 40rem;
+                margin: 0 auto;
+                padding: 4rem 1.5rem;
+            }
+            h1 {
+                margin: 0 0 0.5rem;
+                font-size: 1.75rem;
+                letter-spacing: -0.02em;
+            }
+            p {
+                color: #52525b;
+            }
+            code {
+                padding: 0.1em 0.35em;
+                border-radius: 0.3em;
+                background: #f0f0f2;
+                font-size: 0.9em;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>Your AI chat</h1>
+            <p>Click the round button in the bottom-right corner to open the chat.</p>
+            <p id="mode"></p>
+        </main>
+
+        <!-- 1. Load the chat. -->
+        <script src="agentic-chat.js" defer></script>
+
+        <!-- 2. Place it. Every attribute is optional; README.md lists them all. -->
+        <agentic-chat
+            endpoint="/api/chat"
+            name="Assistant"
+            subtitle="Ask me anything"
+            greeting="Hi! What would you like to know?"
+            suggestions="Tell me a fun fact about space|Help me with my homework|Write a short poem about cats"
+            footer="AI can make mistakes. Check important information."
+        ></agentic-chat>
+
+        <!-- When this page is opened by double-clicking it, there is no server to talk to, so the chat pretends (demo mode). -->
+        <script>
+            const demo = location.protocol === "file:"
+            if (demo) document.querySelector("agentic-chat").setAttribute("demo", "")
+            document.getElementById("mode").innerHTML = demo
+                ? "Right now the chat is in <strong>pretend mode</strong>: it only repeats what you type. Step 3 of the guide gives it a real AI brain."
+                : "The chat is connected to a real AI. Try asking it something!"
+        </script>
+    </body>
+</html>
