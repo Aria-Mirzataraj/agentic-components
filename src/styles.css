@@ -1,0 +1,170 @@
+/* The theme: shadcn on Base UI, preset Nova, with one accent colour per provider. Every token is scoped to .care-chat,
+   so the kit does not restyle the page it sits in. */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@source "./";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: "Geist Variable", sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+
+@layer base {
+    .care-chat {
+        /* The provider's colour. Set per provider through the config; everything else follows from it. */
+        --cc-accent: oklch(0.56 0.09 200);
+        /* The accent, held dark enough that white text on it keeps its contrast whatever colour was given. */
+        --cc-accent-strong: oklch(from var(--cc-accent) min(l, 0.56) c h);
+        /* The header and the marks. The same depth in both schemes, since white always sits on it. */
+        --cc-sheen: oklch(from var(--cc-accent) min(l, 0.56) c h);
+        /* Urgent care: one warm colour, used for nothing else. */
+        --cc-urgent: oklch(0.53 0.19 27);
+        --cc-urgent-soft: oklch(0.97 0.02 27);
+
+        color-scheme: light;
+        --background: oklch(from var(--cc-accent) 0.992 0.004 h);
+        --foreground: oklch(from var(--cc-accent) 0.2 0.02 h);
+        --card: oklch(1 0 0);
+        --card-foreground: var(--foreground);
+        --popover: oklch(1 0 0);
+        --popover-foreground: var(--foreground);
+        --primary: var(--cc-accent-strong);
+        --primary-foreground: oklch(0.99 0 0);
+        --secondary: oklch(from var(--cc-accent) 0.965 0.012 h);
+        --secondary-foreground: oklch(from var(--cc-accent) 0.3 0.05 h);
+        --muted: oklch(from var(--cc-accent) 0.968 0.006 h);
+        --muted-foreground: oklch(from var(--cc-accent) 0.47 0.02 h);
+        --accent: oklch(from var(--cc-accent) 0.955 0.02 h);
+        --accent-foreground: oklch(from var(--cc-accent) 0.3 0.06 h);
+        --destructive: var(--cc-urgent);
+        --border: oklch(from var(--cc-accent) 0.915 0.01 h);
+        --input: oklch(from var(--cc-accent) 0.9 0.012 h);
+        --ring: oklch(from var(--cc-accent) 0.7 c h);
+        --radius: 0.75rem;
+
+        font-family: var(--font-sans);
+        color: var(--foreground);
+        background-color: var(--background);
+    }
+
+    .care-chat.dark {
+        --cc-accent-strong: oklch(from var(--cc-accent) max(l, 0.78) c h);
+        --cc-urgent: oklch(0.74 0.16 25);
+        --cc-urgent-soft: oklch(0.27 0.06 25);
+
+        color-scheme: dark;
+        --background: oklch(from var(--cc-accent) 0.17 0.012 h);
+        --foreground: oklch(0.97 0 0);
+        --card: oklch(from var(--cc-accent) 0.215 0.014 h);
+        --popover: oklch(from var(--cc-accent) 0.215 0.014 h);
+        --primary-foreground: oklch(from var(--cc-accent) 0.18 0.03 h);
+        --secondary: oklch(from var(--cc-accent) 0.27 0.02 h);
+        --secondary-foreground: oklch(0.97 0 0);
+        --muted: oklch(from var(--cc-accent) 0.26 0.014 h);
+        --muted-foreground: oklch(from var(--cc-accent) 0.74 0.02 h);
+        --accent: oklch(from var(--cc-accent) 0.29 0.03 h);
+        --accent-foreground: oklch(0.97 0 0);
+        --border: oklch(1 0 0 / 11%);
+        --input: oklch(1 0 0 / 16%);
+        --ring: oklch(from var(--cc-accent) 0.6 c h);
+    }
+}
+
+@layer base {
+    .care-chat,
+    .care-chat * {
+        @apply border-border outline-ring/50;
+    }
+}
+
+/* The header's sheen: the accent, lit from one corner. */
+.cc-sheen {
+    background:
+        radial-gradient(120% 140% at 0% 0%, oklch(from var(--cc-sheen) calc(l + 0.1) c calc(h - 25)) 0%, transparent 60%),
+        radial-gradient(90% 120% at 100% 0%, oklch(from var(--cc-sheen) calc(l + 0.04) c calc(h + 35)) 0%, transparent 65%),
+        var(--cc-sheen);
+}
+
+/* Three dots while the answer is on its way. */
+.cc-dot {
+    animation: cc-bounce 1.2s ease-in-out infinite;
+}
+.cc-dot:nth-child(2) {
+    animation-delay: 0.15s;
+}
+.cc-dot:nth-child(3) {
+    animation-delay: 0.3s;
+}
+@keyframes cc-bounce {
+    0%,
+    60%,
+    100% {
+        opacity: 0.35;
+        transform: translateY(0);
+    }
+    30% {
+        opacity: 1;
+        transform: translateY(-3px);
+    }
+}
+
+@keyframes cc-rise {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+.cc-rise {
+    animation: cc-rise 0.28s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cc-dot,
+    .cc-rise {
+        animation: none;
+    }
+}
