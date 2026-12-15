@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>agentic-chat demo</title>
+        <style>
+            body {
+                margin: 0;
+                font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+                color: #18181b;
+                background: #fafafa;
+            }
+            main {
+                max-width: 40rem;
+                margin: 0 auto;
+                padding: 4rem 1.5rem;
+            }
+            h1 {
+                margin: 0 0 0.5rem;
+                font-size: 1.75rem;
+                letter-spacing: -0.02em;
+            }
+            p {
+                color: #52525b;
+            }
+            code {
+                padding: 0.1em 0.35em;
+                border-radius: 0.3em;
+                background: #f0f0f2;
+                font-size: 0.9em;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>A web page with a chat</h1>
+            <p>The chat button is in the bottom-right corner. It stays there, above the page, wherever you scroll.</p>
+            <p id="mode"></p>
+        </main>
+
+        <!-- 1. Load the chat. -->
+        <script src="agentic-chat.js" defer></script>
+
+        <!-- 2. Place it. Every attribute is optional; README.md lists them all. -->
+        <agentic-chat
+            endpoint="/api/chat"
+            name="Assistant"
+            subtitle="Usually answers in seconds"
+            greeting="Hi! How can I help?"
+            intro="Ask me anything. I can explain, summarise and draft."
+            suggestions="What can you help me with?|Explain how this chat works|Write a short poem about the sea"
+            footer="AI can make mistakes. Check important information."
+        ></agentic-chat>
+
+        <!-- Opened as a file (double-clicked), there is no server to talk to, so the chat uses demo mode. -->
+        <script>
+            const demo = location.protocol === "file:"
+            if (demo) document.querySelector("agentic-chat").setAttribute("demo", "")
+            document.getElementById("mode").innerHTML = demo
+                ? "This page was opened as a file, so the chat is in <strong>demo mode</strong>: it answers from the page itself. Start a server from <code>servers/</code> and open this page through it to talk to a real model."
+                : "Answers come from the server at <code>/api/chat</code>."
+        </script>
+    </body>
+</html>
