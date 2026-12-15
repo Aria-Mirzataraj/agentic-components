@@ -1,0 +1,261 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "agentic-components/protocol/schema.json",
+    "title": "Agentic Components chat protocol",
+    "description": "The contract between a chat interface and the server behind it. A client POSTs a ChatRequest and reads back a stream of Event objects, one at a time, ending with {\"type\": \"done\"}. See README.md in this folder for the same rules in plain words.",
+    "$defs": {
+        "ChatRequest": {
+            "description": "What the client sends: the whole conversation so far, and the one new thing the person did.",
+            "type": "object",
+            "required": ["messages", "input"],
+            "properties": {
+                "messages": { "type": "array", "items": { "$ref": "#/$defs/Message" } },
+                "input": { "$ref": "#/$defs/Input" }
+            }
+        },
+
+        "Input": {
+            "description": "The new thing the person did.",
+            "oneOf": [
+                {
+                    "description": "They typed a message.",
+                    "type": "object",
+                    "required": ["type", "text"],
+                    "properties": { "type": { "const": "text" }, "text": { "type": "string", "minLength": 1 } }
+                },
+                {
+                    "description": "They allowed or refused a tool call the server asked about with approval.request. The last message in `messages` is the assistant message that holds that tool call.",
+                    "type": "object",
+                    "required": ["type", "tool_call_id", "approved"],
+                    "properties": {
+                        "type": { "const": "approval" },
+                        "tool_call_id": { "type": "string" },
+                        "approved": { "type": "boolean" }
+                    }
+                }
+            ]
+        },
+
+        "Message": {
+            "description": "One turn of the conversation. Its content is an ordered list of parts.",
+            "type": "object",
+            "required": ["id", "role", "parts"],
+            "properties": {
+                "id": { "type": "string" },
+                "role": { "enum": ["user", "assistant"] },
+                "parts": { "type": "array", "items": { "$ref": "#/$defs/Part" } },
+                "status": {
+                    "description": "How the message ended. Shown by the client; servers may ignore it.",
+                    "enum": ["streaming", "done", "stopped", "error"]
+                },
+                "state": {
+                    "description": "Opaque data the server asked the client to keep (with a `state` event) and send back unchanged. Clients never read or change it."
+                }
+            }
+        },
+
+        "Part": {
+            "oneOf": [
+                { "$ref": "#/$defs/TextPart" },
+                { "$ref": "#/$defs/ReasoningPart" },
+                { "$ref": "#/$defs/ToolCallPart" },
+                { "$ref": "#/$defs/CitationPart" },
+                { "$ref": "#/$defs/NoticePart" },
+                { "$ref": "#/$defs/SuggestionsPart" },
+                { "$ref": "#/$defs/ErrorPart" }
+            ]
+        },
+        "TextPart": {
+            "description": "Text, in Markdown.",
+            "type": "object",
+            "required": ["type", "text"],
+            "properties": { "type": { "const": "text" }, "text": { "type": "string" } }
+        },
+        "ReasoningPart": {
+            "description": "What the model shows of its thinking. Clients usually show it collapsed.",
+            "type": "object",
+            "required": ["type", "text"],
+            "properties": { "type": { "const": "reasoning" }, "text": { "type": "string" } }
+        },
+        "ToolCallPart": {
+            "description": "The assistant used a tool (a function on the server).",
+            "type": "object",
+            "required": ["type", "id", "name", "input", "status"],
+            "properties": {
+                "type": { "const": "tool_call" },
+                "id": { "type": "string" },
+                "name": { "type": "string" },
+                "input": { "description": "The arguments, usually an object." },
+                "status": { "enum": ["running", "awaiting_approval", "done", "error", "denied"] },
+                "output": { "description": "The tool's result, once there is one." },
+                "approval_reason": { "type": "string", "description": "Why the server wants a person to approve this call." }
+            }
+        },
+        "CitationPart": {
+            "description": "A source the answer draws on.",
+            "type": "object",
+            "required": ["type", "title"],
+            "properties": {
+                "type": { "const": "citation" },
+                "title": { "type": "string" },
+                "detail": { "type": "string", "description": "A section, page or version." },
+                "url": { "type": "string" }
+            }
+        },
+        "NoticePart": {
+            "description": "Something the person must not miss, set apart from the answer: a warning, a safety signpost, a limit reached.",
+            "type": "object",
+            "required": ["type", "level", "title"],
+            "properties": {
+                "type": { "const": "notice" },
+                "level": { "enum": ["info", "warning", "urgent"] },
+                "title": { "type": "string" },
+                "body": { "type": "string" },
+                "actions": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["label"],
+                        "properties": {
+                            "label": { "type": "string" },
+                            "detail": { "type": "string" },
+                            "href": { "type": "string", "description": "An https:, tel: or mailto: address." }
+                        }
+                    }
+                }
+            }
+        },
+        "SuggestionsPart": {
+            "description": "Follow-up messages the person can send with one click.",
+            "type": "object",
+            "required": ["type", "items"],
+            "properties": { "type": { "const": "suggestions" }, "items": { "type": "array", "items": { "type": "string" } } }
+        },
+        "ErrorPart": {
+            "description": "The answer failed. Shown in place, with a way to try again.",
+            "type": "object",
+            "required": ["type", "message"],
+            "properties": { "type": { "const": "error" }, "message": { "type": "string" } }
+        },
+
+        "Event": {
+            "description": "One piece of the server's answer. Clients ignore event types they do not know, so a server can add new ones without breaking old clients.",
+            "oneOf": [
+                {
+                    "description": "More answer text: appended to the last text part, or a new text part when the last part is something else.",
+                    "type": "object",
+                    "required": ["type", "text"],
+                    "properties": { "type": { "const": "text.delta" }, "text": { "type": "string" } }
+                },
+                {
+                    "description": "More reasoning text, joined the same way as text.delta.",
+                    "type": "object",
+                    "required": ["type", "text"],
+                    "properties": { "type": { "const": "reasoning.delta" }, "text": { "type": "string" } }
+                },
+                {
+                    "description": "A tool call starts: adds a tool_call part with status running.",
+                    "type": "object",
+                    "required": ["type", "id", "name", "input"],
+                    "properties": {
+                        "type": { "const": "tool.call" },
+                        "id": { "type": "string" },
+                        "name": { "type": "string" },
+                        "input": {}
+                    }
+                },
+                {
+                    "description": "A tool call waits for a person: its status becomes awaiting_approval. The server ends the stream after it; the client answers with an approval input.",
+                    "type": "object",
+                    "required": ["type", "tool_call_id"],
+                    "properties": {
+                        "type": { "const": "approval.request" },
+                        "tool_call_id": { "type": "string" },
+                        "reason": { "type": "string" }
+                    }
+                },
+                {
+                    "description": "A tool call finished: sets its output, and its status to done or error (denied stays denied).",
+                    "type": "object",
+                    "required": ["type", "tool_call_id", "output"],
+                    "properties": {
+                        "type": { "const": "tool.result" },
+                        "tool_call_id": { "type": "string" },
+                        "output": {},
+                        "is_error": { "type": "boolean" }
+                    }
+                },
+                {
+                    "description": "Adds a citation part.",
+                    "type": "object",
+                    "required": ["type", "title"],
+                    "properties": {
+                        "type": { "const": "citation" },
+                        "title": { "type": "string" },
+                        "detail": { "type": "string" },
+                        "url": { "type": "string" }
+                    }
+                },
+                {
+                    "description": "Adds a notice part.",
+                    "type": "object",
+                    "required": ["type", "level", "title"],
+                    "properties": {
+                        "type": { "const": "notice" },
+                        "level": { "enum": ["info", "warning", "urgent"] },
+                        "title": { "type": "string" },
+                        "body": { "type": "string" },
+                        "actions": { "$ref": "#/$defs/NoticePart/properties/actions" }
+                    }
+                },
+                {
+                    "description": "Sets the suggestions part (replacing any earlier one in the message).",
+                    "type": "object",
+                    "required": ["type", "items"],
+                    "properties": { "type": { "const": "suggestions" }, "items": { "type": "array", "items": { "type": "string" } } }
+                },
+                {
+                    "description": "Sets the message's opaque state, which the client sends back unchanged next time.",
+                    "type": "object",
+                    "required": ["type", "data"],
+                    "properties": { "type": { "const": "state" }, "data": {} }
+                },
+                {
+                    "description": "The answer failed: adds an error part and the message ends with status error.",
+                    "type": "object",
+                    "required": ["type", "message"],
+                    "properties": { "type": { "const": "error" }, "message": { "type": "string" } }
+                },
+                {
+                    "description": "The answer is complete. Always the last event. A stream that ends without it was cut off.",
+                    "type": "object",
+                    "required": ["type"],
+                    "properties": { "type": { "const": "done" } }
+                }
+            ]
+        },
+
+        "ChatConfig": {
+            "description": "Optional: what GET /chat/config returns, so a server can tell any client how to present itself.",
+            "type": "object",
+            "properties": {
+                "title": { "type": "string" },
+                "subtitle": { "type": "string" },
+                "welcome": {
+                    "type": "object",
+                    "properties": {
+                        "title": { "type": "string" },
+                        "body": { "type": "string" },
+                        "suggestions": { "type": "array", "items": { "type": "string" } }
+                    }
+                },
+                "banner": {
+                    "type": "object",
+                    "required": ["text"],
+                    "properties": { "text": { "type": "string" }, "level": { "enum": ["info", "warning", "urgent"] } }
+                },
+                "footer": { "type": "string" }
+            }
+        }
+    }
+}

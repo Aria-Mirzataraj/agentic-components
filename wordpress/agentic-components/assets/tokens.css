@@ -1,0 +1,66 @@
+/* The colours, sizes and fonts of every chat in this repository, as CSS custom properties. The web component and the
+   React components both read these, so they look alike and are themed the same way.
+
+   Theming is one colour: set --ac-accent on the chat (or any element around it) and every other colour, light and
+   dark, is worked out from it with relative colour syntax: oklch(from <colour> l c h) takes a colour apart into
+   lightness, chroma and hue, and puts it back together with any of them changed. See docs/concepts/theming.md.
+
+   Everything is scoped to .agentic, so nothing here restyles the page around a chat. */
+
+.agentic {
+    /* The one input. A page sets --ac-accent; this is the fallback when it does not. */
+    --ac-accent-base: var(--ac-accent, oklch(0.55 0.15 265));
+    /* The accent, held dark enough that white text on it stays readable whatever colour was given. */
+    --ac-accent-strong: oklch(from var(--ac-accent-base) min(l, 0.55) c h);
+    --ac-on-accent: oklch(0.99 0 0);
+    --ac-accent-soft: oklch(from var(--ac-accent-base) 0.955 0.03 h);
+
+    /* Surfaces and text, tinted very slightly towards the accent so the whole chat feels of a piece. */
+    --ac-bg: oklch(from var(--ac-accent-base) 0.992 0.004 h);
+    --ac-surface: oklch(1 0 0);
+    --ac-muted: oklch(from var(--ac-accent-base) 0.965 0.008 h);
+    --ac-text: oklch(from var(--ac-accent-base) 0.21 0.02 h);
+    --ac-text-muted: oklch(from var(--ac-accent-base) 0.47 0.02 h);
+    --ac-border: oklch(from var(--ac-accent-base) 0.91 0.01 h);
+    --ac-ring: oklch(from var(--ac-accent-base) 0.68 c h);
+
+    /* Notice levels: each has its own colour, used for nothing else, so a warning never looks like an answer. */
+    --ac-info: oklch(0.5 0.12 245);
+    --ac-info-soft: oklch(0.965 0.02 245);
+    --ac-warning: oklch(0.52 0.13 70);
+    --ac-warning-soft: oklch(0.97 0.035 85);
+    --ac-urgent: oklch(0.53 0.19 27);
+    --ac-urgent-soft: oklch(0.97 0.02 27);
+    --ac-success: oklch(0.52 0.13 155);
+
+    --ac-radius: 0.75rem;
+    /* Inherits the page's font unless told otherwise, so a chat on a website looks like part of that website. */
+    --ac-font-family: var(--ac-font, inherit);
+    --ac-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+    color-scheme: light;
+}
+
+.agentic.dark {
+    --ac-accent-strong: oklch(from var(--ac-accent-base) max(l, 0.76) c h);
+    --ac-on-accent: oklch(from var(--ac-accent-base) 0.18 0.03 h);
+    --ac-accent-soft: oklch(from var(--ac-accent-base) 0.3 0.05 h);
+
+    --ac-bg: oklch(from var(--ac-accent-base) 0.17 0.012 h);
+    --ac-surface: oklch(from var(--ac-accent-base) 0.215 0.014 h);
+    --ac-muted: oklch(from var(--ac-accent-base) 0.26 0.014 h);
+    --ac-text: oklch(0.97 0 0);
+    --ac-text-muted: oklch(from var(--ac-accent-base) 0.75 0.02 h);
+    --ac-border: oklch(1 0 0 / 12%);
+    --ac-ring: oklch(from var(--ac-accent-base) 0.62 c h);
+
+    --ac-info: oklch(0.75 0.11 245);
+    --ac-info-soft: oklch(0.27 0.05 245);
+    --ac-warning: oklch(0.8 0.12 80);
+    --ac-warning-soft: oklch(0.28 0.05 75);
+    --ac-urgent: oklch(0.74 0.16 25);
+    --ac-urgent-soft: oklch(0.27 0.06 25);
+    --ac-success: oklch(0.75 0.13 155);
+
+    color-scheme: dark;
+}

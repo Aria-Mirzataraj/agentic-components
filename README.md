@@ -1,125 +1,112 @@
-# Care Chat
+# Agentic Components
 
-A reusable chat interface for out-of-hours care guidance: post-operative questions, wound care, aftercare instructions. It is a frontend only. It knows nothing about any AI vendor, keeps no data and makes no network request of its own; whatever answers the questions plugs in behind one small interface.
+Building blocks for AI chat and agent interfaces, meant to be read, understood and copied into your own projects. There is no package to install and nothing to configure first: every piece is a folder you copy, with a README that says what it does, why it is built that way, and what it needs.
 
-| Welcome | Urgent signpost | Dark, second provider |
+| Light, with a tool call waiting for approval | Dark, React | A safety notice, shown before the server answers |
 |---|---|---|
-| ![The welcome screen](docs/welcome.png) | ![The urgent-care signpost](docs/urgent.png) | ![Dark scheme with another provider's brand](docs/dark.png) |
+| ![The web component in light mode](docs/images/approval.png) | ![The React components in dark mode](docs/images/react-dark.png) | ![An urgent notice in the clinic example](docs/images/notice.png) |
 
-## Run it
+## The idea
+
+A chat interface and the server behind it only need to agree on one thing: what a request looks like, and what comes back. That agreement is the [**protocol**](protocol/README.md), a short document with a schema and a set of example exchanges. Every piece here speaks it, and none of them depends on another, so you can mix them freely: the plain-HTML chat with the Python server, the React chat with the Node server, a WordPress site with either.
+
+```mermaid
+flowchart LR
+    subgraph Interfaces
+        WC["&lt;agentic-chat&gt;<br/>any web page"]
+        R["React components"]
+        WP["WordPress plugin"]
+    end
+    subgraph Servers
+        PY["Python<br/>FastAPI · Flask · stdlib"]
+        NODE["Node"]
+    end
+    subgraph Models
+        A["Claude"]
+        O["OpenAI-compatible APIs<br/>OpenAI · Ollama · vLLM · …"]
+    end
+    Interfaces <-->|the protocol| Servers
+    Servers <--> Models
+```
+
+An answer arrives as a stream of small events (text, reasoning, tool calls, approval requests, citations, notices), and each kind gets its own look in the interface. The servers run an **agent loop**: they let the model call tools, check every call before running it, and stop to ask a person before anything that changes the world.
+
+## Start here
+
+1. **See it.** Run the demos, which answer from a script, so they need no server and no key:
+
+    ```bash
+    pnpm install
+    ```
+
+    ```bash
+    pnpm dev
+    ```
+
+    Open the address it prints. Try "What time is it?", "Save a note: buy milk" and "test error", and switch to the clinic example and type "I have chest pain".
+
+2. **Connect a real server.** In a second terminal, start the Python server with its offline "scripted" model:
+
+    ```bash
+    cd server/python && python -m examples.stdlib_server
+    ```
+
+    Then add `?endpoint=http://localhost:8000/chat` to a demo's address. The [server README](server/README.md) shows how to switch to Claude or another model.
+
+3. **Read how it works**, in this order:
+    1. [The protocol](protocol/README.md): the contract everything else follows.
+    2. [Concepts](docs/concepts/README.md): seven short pages on the ideas behind the code (streaming, framing, statelessness, the agent loop, untrusted input, guards, theming).
+    3. The README in each folder you want to use.
+
+## Pick what to copy
+
+| You are building | Copy | Read |
+|---|---|---|
+| A chat on any web page: static HTML, a CMS, a template | `client/tokens.css`, `client/core/`, `client/web-component/` | [Web component](client/web-component/README.md) |
+| A chat in a React app with Tailwind | `client/tokens.css`, `client/core/`, `client/react/` | [React components](client/react/README.md) |
+| Your own interface, in any framework | `client/core/` | [Core](client/core/README.md) |
+| A chat server in Python | `server/python/` | [Python server](server/python/README.md) |
+| A chat server in Node | `server/node/` and `client/core/conversation.js` | [Node server](server/node/README.md) |
+| A chat on a WordPress site | `wordpress/agentic-components/` | [WordPress plugin](wordpress/README.md) |
+| A server or client in another language | nothing: follow the protocol | [Protocol](protocol/README.md) and its [examples](protocol/examples/) |
+
+## What is where
+
+```
+protocol/              the contract: README, JSON Schema, and example exchanges every implementation is tested with
+client/
+├── tokens.css         the colours and sizes every interface shares, worked out from one accent colour
+├── core/              conversation logic in plain JavaScript: no dependencies, no build
+├── web-component/     <agentic-chat>: a complete chat as one HTML element
+└── react/             the same chat in React, Tailwind and shadcn/ui
+server/
+├── python/            protocol, agent loop, adapters for Claude and OpenAI-compatible APIs, three example servers
+└── node/              the same, in JavaScript
+wordpress/             a WordPress plugin that embeds the web component, with an optional server-side route
+examples/              two sample chats used by the demos: a general assistant, and a clinic's aftercare guide
+docs/concepts/         why things are built the way they are
+scripts/               repository chores, such as copying the web component into the WordPress plugin
+```
+
+## Working on this repository
+
+Everything is checked by one command:
 
 ```bash
-pnpm install
+pnpm check
 ```
 
-```bash
-pnpm dev
-```
+It typechecks the JavaScript and TypeScript, runs the JavaScript tests (Vitest), the Python tests (`unittest`) and the PHP tests, and builds the demos into `dist/`. The pieces you can run separately:
 
-The demo opens with two made-up providers and a scripted backend, so everything works with no server. `pnpm check` runs the typecheck, the tests and a production build into `dist/`, which is a static site that can be hosted anywhere.
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Serves the demos with live reload. |
+| `pnpm test` | JavaScript tests: core, web component Markdown, Node server, and the WordPress copy check. |
+| `pnpm test:python` | Python tests. Install `anthropic`, `openai` and `jsonschema` to run all of them; without them, those tests are skipped. |
+| `pnpm test:php` | Tests for the WordPress plugin's stream relay. |
+| `pnpm typecheck` | Checks types across the TypeScript and the JSDoc-typed JavaScript. |
+| `pnpm sync:wordpress` | Copies the web component into the WordPress plugin after you change `client/`. |
 
-Try asking the demo about showering or dressings (answers with sources), "my wound is swelling" (the backend signals urgency), "I have chest pain" (a red-flag phrase, caught before the backend answers), "what is the weather" (out of scope) and "test error" (the failure state).
+No test calls a real model API. The adapters are tested against fake providers, so the tests cost nothing and run offline.
 
-## Use it
-
-```tsx
-import { CareChat, Launcher } from "./src/index.ts"
-import "./src/styles.css"
-
-// A full page or a card: it fills the box it is given.
-<CareChat config={config} transport={transport} />
-
-// Or a floating button in the corner of an existing page.
-<Launcher config={config} transport={transport} />
-```
-
-### One config per provider
-
-Everything a provider sees as theirs is in one object (`ChatConfig` in `src/chat/types.ts`), so one build serves every provider:
-
-```ts
-const config: ChatConfig = {
-    provider: { name: "Harbour Surgical Clinic", tagline: "Out-of-hours aftercare guidance", logoUrl: "/logo.png" },
-    theme: { accent: "oklch(0.58 0.1 195)", scheme: "auto" },
-    welcome: { title: "How can we help with your recovery?", body: "…", suggestions: ["When can I shower after surgery?"] },
-    emergency: { text: "This chat is not for emergencies. If it is life-threatening, call 999." },
-    urgent: {
-        title: "This may need urgent attention",
-        body: "We can't assess symptoms in this chat. Please speak to someone now.",
-        contacts: [{ label: "Out-of-hours nurse", detail: "0000 000 0000", href: "tel:00000000000" }]
-    },
-    redFlags: ["chest pain", "can't breathe", "bleeding heavily"],
-    disclaimer: "General guidance from our published leaflets. It is not a diagnosis."
-}
-```
-
-`accent` takes any CSS colour. The whole palette, light and dark, is derived from it, and it is darkened where needed so text on it stays readable.
-
-### One interface for the backend
-
-A backend is anything that turns a message into a stream of events (`ChatTransport` in `src/chat/types.ts`):
-
-```ts
-type ChatTransport = {
-    send: (request: { message: string; history: readonly ChatMessage[]; signal: AbortSignal }) => AsyncIterable<ChatEvent>
-}
-
-type ChatEvent =
-    | { type: "text"; delta: string } // the next piece of the answer (Markdown)
-    | { type: "sources"; sources: { title: string; detail?: string }[] } // the provider documents it draws on
-    | { type: "urgent" } // show the urgent-care signpost
-    | { type: "suggestions"; items: string[] } // follow-up questions
-```
-
-For example, against an endpoint that streams one JSON event per line:
-
-```ts
-const transport: ChatTransport = {
-    async *send({ message, history, signal }) {
-        const response = await fetch("/api/chat", {
-            method: "POST",
-            credentials: "same-origin",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ message, history: history.map(({ role, text }) => ({ role, text })) }),
-            signal
-        })
-        if (!response.ok || !response.body) throw new Error("the chat service did not answer")
-        let buffered = ""
-        for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
-            const lines = (buffered + chunk).split("\n")
-            buffered = lines.pop() ?? ""
-            for (const line of lines) if (line.trim() !== "") yield JSON.parse(line)
-        }
-    }
-}
-```
-
-Throwing shows the error state with a retry. Aborting `signal` is how the stop button and "New chat" cancel an answer. `scriptedTransport` (`src/transports/scripted.ts`) is the demo's implementation and is handy in tests.
-
-## Built for care settings
-
-- **Emergencies come first.** A strip that this is not an emergency service is always on screen.
-- **Urgent questions get a signpost, not an answer.** The urgent card has its own colour and shape, one-tap contacts, and is announced to screen readers. It appears when the backend sends `urgent`, and also at once when a message contains one of the provider's `redFlags`, as a net under the backend's own judgement. Red flags are plain phrase matching, not triage.
-- **Answers show where they came from.** Each answer lists the provider documents it draws on.
-- **Nothing is stored.** The conversation lives in memory: no cookies, no local storage. "New chat" or leaving the page clears it.
-- **No personal details asked for.** A reminder sits under the input, and the kit collects nothing but the question.
-- **Answers are treated as untrusted text.** The Markdown renderer shows raw HTML as text, loads no images and opens no links, except `https` links to hosts listed in `linkHosts`.
-- **Accessible.** Keyboard throughout, labelled controls, a live conversation log, reduced-motion support, light and dark schemes.
-
-## What a frontend cannot do
-
-These belong to the page and the service around the kit:
-
-- **Who may use it.** "Customers only" is enforced by signing people in and by the backend refusing anyone else. Hiding the chat is not access control.
-- **What the assistant knows and says.** Keeping answers to the provider's material, refusing to diagnose and deciding what is urgent are the backend's job. The kit shows what it is sent.
-- **Secrets.** Never put a key in the page. The browser should call the provider's own authenticated endpoint, which holds any credentials.
-- **Isolation.** The theme is scoped to the kit's own element, but Tailwind's reset is global. To put the chat on a page you do not control, host the built site and embed it in an `<iframe>`; pair that with a content security policy that allows only your chat endpoint.
-
-## Layout
-
-- `src/chat/`: the kit. `types.ts` is the contract, `state.ts` the conversation as a pure state machine, `useChat.ts` drives it from a transport, and the rest is the interface.
-- `src/components/ui/`, `src/markdown/`: shadcn components on Base UI and a safe Markdown renderer.
-- `src/transports/scripted.ts`: the demo backend.
-- `src/demo/`: the demo page and its two sample providers.
-
-All provider names, phone numbers and guidance in the demo are invented sample content, not medical advice.
+Vite and the `package.json` here are only for working on the repository. Nothing in `client/core/`, `client/web-component/` or `server/` needs them.

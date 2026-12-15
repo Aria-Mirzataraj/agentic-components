@@ -1,0 +1,17 @@
+{
+    "description": "The connection drops before the done event. The client cannot tell a finished answer from a cut-off one any other way, so a stream with no done is an error.",
+    "request": {
+        "messages": [],
+        "input": { "type": "text", "text": "Hello" }
+    },
+    "events": [{ "type": "text.delta", "text": "Hi th" }],
+    "result": {
+        "id": "reply",
+        "role": "assistant",
+        "status": "error",
+        "parts": [
+            { "type": "text", "text": "Hi th" },
+            { "type": "error", "message": "The answer was cut off before it finished." }
+        ]
+    }
+}

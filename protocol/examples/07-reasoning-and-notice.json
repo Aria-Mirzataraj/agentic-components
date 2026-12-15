@@ -1,0 +1,36 @@
+{
+    "description": "Reasoning arrives before the answer, and a notice is set apart from it. Reasoning pieces join like text pieces do.",
+    "request": {
+        "messages": [],
+        "input": { "type": "text", "text": "Can I delete the production database?" }
+    },
+    "events": [
+        { "type": "reasoning.delta", "text": "This is destructive, " },
+        { "type": "reasoning.delta", "text": "so I should warn first." },
+        {
+            "type": "notice",
+            "level": "warning",
+            "title": "This cannot be undone",
+            "body": "Take a backup first.",
+            "actions": [{ "label": "Backup guide", "href": "https://example.com/backups" }]
+        },
+        { "type": "text.delta", "text": "You can, but take a backup first." },
+        { "type": "done" }
+    ],
+    "result": {
+        "id": "reply",
+        "role": "assistant",
+        "status": "done",
+        "parts": [
+            { "type": "reasoning", "text": "This is destructive, so I should warn first." },
+            {
+                "type": "notice",
+                "level": "warning",
+                "title": "This cannot be undone",
+                "body": "Take a backup first.",
+                "actions": [{ "label": "Backup guide", "href": "https://example.com/backups" }]
+            },
+            { "type": "text", "text": "You can, but take a backup first." }
+        ]
+    }
+}
