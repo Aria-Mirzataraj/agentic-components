@@ -88,7 +88,19 @@ Make a web page, or use one you already have, and save it **inside the `chat` fo
 
 With the server from step 3 running, open **<http://localhost:8000/my-page.html>**. Your page has its own AI chat!
 
-(Why the `chat` folder? The server shows the pages in that folder, and the chat can only talk to the server that showed its page. If your page lives somewhere else, see [using the chat on other websites](chat/README.md#on-a-website-somewhere-else).)
+(Why the `chat` folder? The server shows the pages in that folder, so the chat finds the server at `/api/chat` on the same address without being told.)
+
+**Is your page served by something else**, like VS Code's Live Server or a React dev server? Then tell the chat where the server is, and tell the server your page's address:
+
+```html
+<agentic-chat endpoint="http://localhost:8000/api/chat"></agentic-chat>
+```
+
+```bash
+ALLOWED_ORIGINS=http://127.0.0.1:5500 python server.py
+```
+
+**Full walkthrough: [Connect the chat to Ollama, step by step](connect-to-ollama.md).** It explains both addresses (the one in the tag, and the one the server uses to reach Ollama), how to test each piece with one command, the right `endpoint` for each kind of page, using Ollama on another computer, and how to find what's broken when it doesn't answer.
 
 ---
 
@@ -119,6 +131,7 @@ SYSTEM_PROMPT = "You are a pirate. Answer every question like a pirate would."
 | `python: command not found`, or `'python' is not recognized` | On a Mac, type `python3`. On Windows, run the Python installer again and tick **"Add python.exe to PATH"**. |
 | `No module named pip` | Run `python -m ensurepip`, then try again. |
 | The chat says **"The AI could not answer"** | Look at the terminal window: it says what went wrong. Usually Ollama isn't open (open it), or step 3d wasn't done. |
+| The chat on your own page doesn't answer | Follow the checkpoints in [Connect the chat to Ollama](connect-to-ollama.md#when-something-doesnt-work): the first one that fails shows the broken link. |
 | `address already in use` | The server is already running in another terminal window. Use that one, or close it. |
 | The page at localhost:8000 doesn't open | Check the server is still running in the terminal, with no errors. |
 | Answers are very slow | Use the smaller brain (see "Computer too slow?" above). |

@@ -17,6 +17,8 @@ Put `agentic-chat.js` next to your page, and add these two lines anywhere inside
 
 The first line loads the chat. The second line puts it on the page.
 
+The chat needs a server to answer (without one, add `demo` to try it in pretend mode). **To connect it to a free AI on your own computer, follow [Connect the chat to Ollama, step by step](../connect-to-ollama.md)**, which shows exactly what to put in the tag for each kind of page.
+
 ## Where it appears
 
 The chat starts as a **round button in the bottom-right corner** of the screen:
@@ -93,6 +95,8 @@ For example, a link that opens the chat:
 ```
 
 ## On a website somewhere else
+
+For a page on your own computer served by another program (like Live Server), see [case B of the Ollama tutorial](../connect-to-ollama.md#case-b-your-page-is-served-by-another-program-on-your-computer).
 
 The chat talks to the server at `/api/chat` on the same website it is on. If your page is somewhere else (on your school's website, say, while the server runs on another computer), you need two changes:
 
